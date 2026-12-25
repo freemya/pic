@@ -17,7 +17,7 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
 .tile:hover{transform:translateY(-2px);border-color:var(--accent)}
 .tile img{width:100%;height:175px;object-fit:contain;background:#0b0e13;display:block}
-.name{padding:9px 11px;font-size:13px;overflow-wrap:anywhere}
+.name{padding:9px 11px;font-size:13px;overflow-wrap:anywhere}.actions{display:flex;gap:7px;padding:0 10px 10px}.actions button,.actions a{font-size:12px;padding:6px 9px;text-decoration:none}.actions .danger{border-color:#78434b;color:#ffb7bd}
 .empty{color:var(--muted);padding:40px;text-align:center}
 #viewer{position:fixed;inset:0;background:#05070bea;z-index:5;display:none;align-items:center;justify-content:center;padding:24px}
 #viewer.open{display:flex}#preview{max-width:min(92vw,1400px);max-height:82vh;object-fit:contain}
@@ -35,6 +35,9 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 <input id="search" type="search" placeholder="搜索文件名…" aria-label="搜索文件名">
 <select id="type" aria-label="图片格式"><option value="all">全部格式</option><option value="png">PNG</option><option value="jpg">JPG / JPEG</option><option value="gif">GIF</option><option value="webp">WebP</option></select>
 <button id="reload">重新加载</button>
+<input id="token" type="password" autocomplete="off" placeholder="GitHub Token（本次使用）" aria-label="GitHub Token">
+<input id="uploadFiles" type="file" accept="image/*" multiple aria-label="选择要上传的图片">
+<button id="upload">上传图片</button>
 </div>
 </header>
 <main><div id="status">正在从 GitHub 读取图片列表…</div><div id="grid" class="grid"></div></main>
@@ -46,7 +49,7 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 const OWNER="freemya",REPO="pic",BRANCH="main";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents?ref="+BRANCH;
 const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/";
-const grid=document.querySelector("#grid"),status=document.querySelector("#status"),search=document.querySelector("#search"),type=document.querySelector("#type");
+const grid=document.querySelector("#grid"),status=document.querySelector("#status"),search=document.querySelector("#search"),type=document.querySelector("#type"),tokenInput=document.querySelector("#token"),uploadInput=document.querySelector("#uploadFiles");
 let files=[],visible=[],current=0;
 const ext=n=>(n.split(".").pop()||"").toLowerCase();
 function render(){
@@ -59,10 +62,17 @@ function render(){
   const f=visible[i],card=document.createElement("div");card.className="tile";card.tabIndex=0;
   const img=document.createElement("img");img.loading="lazy";img.alt=f.name;img.src=f.download_url||RAW+encodeURIComponent(f.name);
   const label=document.createElement("div");label.className="name";label.textContent=f.name;
-  card.append(img,label);card.addEventListener("click",()=>openViewer(i));card.addEventListener("keydown",e=>{if(e.key==="Enter")openViewer(i)});
+  const actions=document.createElement("div");actions.className="actions";
+  const dl=document.createElement("button");dl.textContent="下载";dl.type="button";dl.addEventListener("click",e=>{e.stopPropagation();downloadImage(f)});
+  const del=document.createElement("button");del.textContent="删除";del.type="button";del.className="danger";del.addEventListener("click",e=>{e.stopPropagation();deleteImage(f)});
+  actions.append(dl,del);card.append(img,label,actions);card.addEventListener("click",()=>openViewer(i));card.addEventListener("keydown",e=>{if(e.key==="Enter")openViewer(i)});
   grid.append(card);
  }
 }
+function authHeaders(){const token=tokenInput.value.trim();if(!token)throw Error("请先填写 GitHub Token。");return {Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"};}
+async function downloadImage(f){try{const r=await fetch(f.download_url);if(!r.ok)throw Error("下载失败："+r.status);const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);}catch(e){alert(e.message);}}
+async function deleteImage(f){if(!confirm("确定从仓库删除这张图片？\n"+f.name+"\n此操作会提交到 GitHub，无法在画廊中撤销。"))return;try{const headers=authHeaders();const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+f.path.split("/").map(encodeURIComponent).join("/")+"?ref="+BRANCH,{method:"DELETE",headers,body:JSON.stringify({message:"Delete image "+f.name,sha:f.sha,branch:BRANCH})});if(!r.ok){const d=await r.json();throw Error(d.message||("GitHub 返回 "+r.status));}status.textContent="已删除："+f.name;await load();}catch(e){alert("删除失败："+e.message);}}
+async function uploadImages(){const selected=Array.from(uploadInput.files||[]);if(!selected.length){alert("请先选择图片文件。");return;}try{const headers={...authHeaders(),"Content-Type":"application/json"};for(const file of selected){if(!/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(file.name))throw Error("不支持的图片格式："+file.name);if(files.some(x=>x.name===file.name))throw Error("仓库已存在同名文件，请先改名："+file.name);const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("读取文件失败："+file.name));reader.readAsDataURL(file);});const content=String(dataUrl).split(",")[1];const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+encodeURIComponent(file.name),{method:"PUT",headers,body:JSON.stringify({message:"Upload image "+file.name,content,branch:BRANCH})});if(!r.ok){const d=await r.json();throw Error(file.name+"："+(d.message||r.status));}}uploadInput.value="";status.textContent="上传完成，正在刷新…";await load();}catch(e){alert("上传未全部完成："+e.message+"\n已成功上传的文件不会自动回滚。");await load();}}
 async function load(){
  status.textContent="正在从 GitHub 读取图片列表…";grid.innerHTML="";
  try{
@@ -77,7 +87,7 @@ function openViewer(i){current=i;updateViewer();document.querySelector("#viewer"
 function updateViewer(){const f=visible[current];if(!f)return;document.querySelector("#preview").src=f.download_url||RAW+encodeURIComponent(f.name);document.querySelector("#caption").textContent=(current+1)+" / "+visible.length+" · "+f.name}
 function closeViewer(){document.querySelector("#viewer").classList.remove("open")}
 function move(d){if(!visible.length)return;current=(current+d+visible.length)%visible.length;updateViewer()}
-search.addEventListener("input",render);type.addEventListener("change",render);document.querySelector("#reload").addEventListener("click",load);
+search.addEventListener("input",render);type.addEventListener("change",render);document.querySelector("#reload").addEventListener("click",load);document.querySelector("#upload").addEventListener("click",uploadImages);
 document.querySelector("#prev").addEventListener("click",()=>move(-1));document.querySelector("#next").addEventListener("click",()=>move(1));document.querySelector("#close").addEventListener("click",closeViewer);
 document.querySelector("#viewer").addEventListener("click",e=>{if(e.target.id==="viewer")closeViewer()});
 document.addEventListener("keydown",e=>{if(!document.querySelector("#viewer").classList.contains("open"))return;if(e.key==="Escape")closeViewer();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
