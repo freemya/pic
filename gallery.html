@@ -11,7 +11,7 @@ header{position:sticky;top:0;z-index:2;background:#10131aeb;backdrop-filter:blur
 h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 input,select,button{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
-input{flex:1;min-width:190px}button{cursor:pointer}button:hover{border-color:var(--accent)}
+input{flex:1;min-width:190px}.remember{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap}.remember input{flex:0;min-width:auto}button{cursor:pointer}button:hover{border-color:var(--accent)}
 main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
@@ -35,7 +35,8 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 <input id="search" type="search" placeholder="搜索文件名…" aria-label="搜索文件名">
 <select id="type" aria-label="图片格式"><option value="all">全部格式</option><option value="png">PNG</option><option value="jpg">JPG / JPEG</option><option value="gif">GIF</option><option value="webp">WebP</option></select>
 <button id="reload">重新加载</button>
-<input id="token" type="password" autocomplete="off" placeholder="GitHub Token（本次使用）" aria-label="GitHub Token">
+<input id="token" type="password" autocomplete="off" placeholder="GitHub Token" aria-label="GitHub Token">
+<label class="remember"><input id="rememberToken" type="checkbox">记住 Token（仅此浏览器）</label>
 <input id="uploadFiles" type="file" accept="image/*" multiple aria-label="选择要上传的图片">
 <button id="upload">上传图片</button>
 </div>
@@ -49,7 +50,11 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 const OWNER="freemya",REPO="pic",BRANCH="main";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents?ref="+BRANCH;
 const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/";
-const grid=document.querySelector("#grid"),status=document.querySelector("#status"),search=document.querySelector("#search"),type=document.querySelector("#type"),tokenInput=document.querySelector("#token"),uploadInput=document.querySelector("#uploadFiles");
+const grid=document.querySelector("#grid"),status=document.querySelector("#status"),search=document.querySelector("#search"),type=document.querySelector("#type"),tokenInput=document.querySelector("#token"),uploadInput=document.querySelector("#uploadFiles"),rememberToken=document.querySelector("#rememberToken");
+const TOKEN_STORAGE_KEY="freemya_pic_github_token";
+try{const savedToken=localStorage.getItem(TOKEN_STORAGE_KEY);if(savedToken){tokenInput.value=savedToken;rememberToken.checked=true;}}catch(e){console.warn("浏览器不允许本地保存 Token。",e)}
+rememberToken.addEventListener("change",()=>{try{if(rememberToken.checked){if(tokenInput.value.trim())localStorage.setItem(TOKEN_STORAGE_KEY,tokenInput.value.trim());}else{localStorage.removeItem(TOKEN_STORAGE_KEY);}}catch(e){alert("无法在此浏览器保存 Token："+e.message);rememberToken.checked=false;}});
+tokenInput.addEventListener("input",()=>{if(!rememberToken.checked)return;try{if(tokenInput.value.trim())localStorage.setItem(TOKEN_STORAGE_KEY,tokenInput.value.trim());else localStorage.removeItem(TOKEN_STORAGE_KEY);}catch(e){console.warn("保存 Token 失败。",e)}});
 let files=[],visible=[],current=0;
 const ext=n=>(n.split(".").pop()||"").toLowerCase();
 function render(){
