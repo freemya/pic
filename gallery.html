@@ -34,6 +34,7 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 <div class="toolbar">
 <input id="search" type="search" placeholder="搜索文件名…" aria-label="搜索文件名">
 <select id="type" aria-label="图片格式"><option value="all">全部格式</option><option value="png">PNG</option><option value="jpg">JPG / JPEG</option><option value="gif">GIF</option><option value="webp">WebP</option></select>
+<select id="sort" aria-label="排序方式"><option value="name-asc">名称 A-Z</option><option value="name-desc">名称 Z-A</option><option value="time-desc">上传时间：最新优先</option><option value="time-asc">上传时间：最早优先</option><option value="size-desc">文件大小：从大到小</option><option value="size-asc">文件大小：从小到大</option></select>
 <button id="reload">重新加载</button>
 <input id="token" type="password" autocomplete="off" placeholder="GitHub Token" aria-label="GitHub Token">
 <label class="remember"><input id="rememberToken" type="checkbox">记住 Token（仅此浏览器）</label>
@@ -50,7 +51,7 @@ main{padding:22px clamp(16px,4vw,44px)}#status{color:var(--muted);margin-bottom:
 const OWNER="freemya",REPO="pic",BRANCH="main";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents?ref="+BRANCH;
 const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/";
-const grid=document.querySelector("#grid"),status=document.querySelector("#status"),search=document.querySelector("#search"),type=document.querySelector("#type"),tokenInput=document.querySelector("#token"),uploadInput=document.querySelector("#uploadFiles"),rememberToken=document.querySelector("#rememberToken");
+const grid=document.querySelector("#grid"),status=document.querySelector("#status"),search=document.querySelector("#search"),type=document.querySelector("#type"),sortSelect=document.querySelector("#sort"),tokenInput=document.querySelector("#token"),uploadInput=document.querySelector("#uploadFiles"),rememberToken=document.querySelector("#rememberToken");
 const TOKEN_STORAGE_KEY="freemya_pic_github_token";
 try{const savedToken=localStorage.getItem(TOKEN_STORAGE_KEY);if(savedToken){tokenInput.value=savedToken;rememberToken.checked=true;}}catch(e){console.warn("浏览器不允许本地保存 Token。",e)}
 rememberToken.addEventListener("change",()=>{try{if(rememberToken.checked){if(tokenInput.value.trim())localStorage.setItem(TOKEN_STORAGE_KEY,tokenInput.value.trim());}else{localStorage.removeItem(TOKEN_STORAGE_KEY);}}catch(e){alert("无法在此浏览器保存 Token："+e.message);rememberToken.checked=false;}});
@@ -60,6 +61,15 @@ const ext=n=>(n.split(".").pop()||"").toLowerCase();
 function render(){
  const q=search.value.trim().toLowerCase(),t=type.value;
  visible=files.filter(f=>(!q||f.name.toLowerCase().includes(q))&&(t==="all"||ext(f.name)===t||(t==="jpg"&&ext(f.name)==="jpeg")));
+ const sort=sortSelect.value;
+ visible.sort((a,b)=>{
+  if(sort==="name-desc")return b.name.localeCompare(a.name,undefined,{numeric:true});
+  if(sort==="time-desc")return (Date.parse(b.uploadedAt||"")||0)-(Date.parse(a.uploadedAt||"")||0);
+  if(sort==="time-asc")return (Date.parse(a.uploadedAt||"")||0)-(Date.parse(b.uploadedAt||"")||0);
+  if(sort==="size-desc")return (b.size||0)-(a.size||0);
+  if(sort==="size-asc")return (a.size||0)-(b.size||0);
+  return a.name.localeCompare(b.name,undefined,{numeric:true});
+ });
  grid.innerHTML="";
  status.textContent="共找到 "+visible.length+" 张图片（仓库图片总数："+files.length+"）";
  if(!visible.length){grid.innerHTML='<div class="empty">没有匹配的图片</div>';return}
@@ -85,6 +95,14 @@ async function load(){
   if(!res.ok)throw Error("GitHub API 返回 "+res.status+"。请稍后重试。");
   const data=await res.json();
   files=data.filter(x=>x.type==="file"&&/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  // GitHub Contents API 不提供上传时间；读取每张图片最近一次提交时间作为“上传/更新时间”。
+  await Promise.all(files.map(async f=>{
+   try{
+    const url="https://api.github.com/repos/"+OWNER+"/"+REPO+"/commits?path="+encodeURIComponent(f.path)+"&per_page=1&sha="+encodeURIComponent(BRANCH);
+    const cr=await fetch(url,{headers:{Accept:"application/vnd.github+json"}});
+    if(cr.ok){const commits=await cr.json();f.uploadedAt=commits[0]?.commit?.committer?.date||commits[0]?.commit?.author?.date||null;}
+   }catch(e){f.uploadedAt=null;}
+  }));
   render();
  }catch(e){status.textContent="加载失败："+e.message+"（请确认网络可访问 api.github.com）"}
 }
@@ -92,7 +110,7 @@ function openViewer(i){current=i;updateViewer();document.querySelector("#viewer"
 function updateViewer(){const f=visible[current];if(!f)return;document.querySelector("#preview").src=f.download_url||RAW+encodeURIComponent(f.name);document.querySelector("#caption").textContent=(current+1)+" / "+visible.length+" · "+f.name}
 function closeViewer(){document.querySelector("#viewer").classList.remove("open")}
 function move(d){if(!visible.length)return;current=(current+d+visible.length)%visible.length;updateViewer()}
-search.addEventListener("input",render);type.addEventListener("change",render);document.querySelector("#reload").addEventListener("click",load);document.querySelector("#upload").addEventListener("click",uploadImages);
+search.addEventListener("input",render);type.addEventListener("change",render);sortSelect.addEventListener("change",render);document.querySelector("#reload").addEventListener("click",load);document.querySelector("#upload").addEventListener("click",uploadImages);
 document.querySelector("#prev").addEventListener("click",()=>move(-1));document.querySelector("#next").addEventListener("click",()=>move(1));document.querySelector("#close").addEventListener("click",closeViewer);
 document.querySelector("#viewer").addEventListener("click",e=>{if(e.target.id==="viewer")closeViewer()});
 document.addEventListener("keydown",e=>{if(!document.querySelector("#viewer").classList.contains("open"))return;if(e.key==="Escape")closeViewer();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
