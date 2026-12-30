@@ -1,0 +1,43 @@
+name: Build Cosmic Cube presentation (synchronized)
+on:
+  push:
+    branches: [cosmic-cube-experience]
+    paths:
+      - 'presentation/visuals/**'
+      - 'presentation/build_deck.py'
+      - 'assets/cosmic-cube-4k.svg'
+      - '.github/workflows/build-cosmic-cube-deck-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cosmic-cube-experience
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install --upgrade pip
+          pip install python-pptx cairosvg
+      - name: Render PowerPoint
+        run: python presentation/build_deck.py
+      - name: Commit generated deck
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add presentation/cosmic-cube-experience.pptx
+          if git diff --cached --quiet; then
+            echo "No PowerPoint changes."
+          else
+            git commit -m "Build researched visual PowerPoint deck"
+            git pull --rebase origin cosmic-cube-experience
+            git push origin cosmic-cube-experience
+          fi
