@@ -34,4 +34,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add presentation/cosmic-cube-experience.pptx
-          if git diff --cached --quiet; then echo "No PowerPoint changes."; else git commit -m "Build researched visual PowerPoint deck"; git push origin cosmic-cube-experience; fi
+          if git diff --cached --quiet; then echo "No PowerPoint changes."; else
+            git commit -m "Build researched visual PowerPoint deck"
+            git pull --rebase origin cosmic-cube-experience
+            git push origin cosmic-cube-experience
+          fi
