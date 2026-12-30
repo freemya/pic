@@ -1,5 +1,6 @@
 from pathlib import Path
 import io
+import urllib.request
 import cairosvg
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -35,6 +36,20 @@ prs.slide_height=Inches(7.5)
 blank=prs.slide_layouts[6]
 NAVY=RGBColor(5,10,25); WHITE=RGBColor(242,247,255); MUTED=RGBColor(173,193,225); CYAN=RGBColor(86,229,255)
 
+# Official NASA scientific imagery is fetched during the GitHub Actions build.
+PHOTO_DIR = ROOT / 'assets' / 'downloaded'
+PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+NASA_IMAGES = {
+    'cosmic_web': 'https://svs.gsfc.nasa.gov/vis/a010000/a010900/a010943/test__left_00999.jpg',
+    'planets': 'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/solar/2023/10/planets3x3_pluto_colorMercury_axis_tilt_1080p.00001_print-1.jpg?format=jpeg&w=3072',
+}
+for key, url in NASA_IMAGES.items():
+    target = PHOTO_DIR / f'{key}.jpg'
+    if not target.exists():
+        request = urllib.request.Request(url, headers={'User-Agent': 'CosmicCubePresentation/1.0'})
+        with urllib.request.urlopen(request, timeout=45) as response:
+            target.write_bytes(response.read())
+
 def add_text(slide, text, x,y,w,h,size,color,bold=False):
     box=slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf=box.text_frame; tf.clear(); tf.word_wrap=True
@@ -51,6 +66,12 @@ for idx,(title,sub,body,visual) in enumerate(slides,1):
     if idx in (1,5,7,9,11,16,18):
         png=cairosvg.svg2png(url=str(VIS/f"{visual}.svg"), output_width=1600, output_height=900)
         s.shapes.add_picture(io.BytesIO(png), Inches(.55), Inches(1.0), width=Inches(12.23), height=Inches(6.0))
+        if idx == 1:
+            s.shapes.add_picture(str(PHOTO_DIR / 'cosmic_web.jpg'), Inches(8.55), Inches(1.42), width=Inches(3.55), height=Inches(2.0))
+            add_text(s, 'NASA SVS · Dark-matter cosmic-web simulation', 8.55,3.48,3.6,.25,8,MUTED)
+        elif idx == 16:
+            s.shapes.add_picture(str(PHOTO_DIR / 'planets.jpg'), Inches(8.25), Inches(1.5), width=Inches(3.8), height=2.14)
+            add_text(s, 'NASA Science · Solar-system planetary mosaic', 8.25,3.7,3.8,.25,8,MUTED)
         # Add concise foreground title panel for readability
         panel=s.shapes.add_shape(1, Inches(.9), Inches(5.55), Inches(11.5), Inches(1.05))
         panel.fill.solid(); panel.fill.fore_color.rgb=RGBColor(7,18,40); panel.fill.transparency=12
@@ -68,6 +89,7 @@ for idx,(title,sub,body,visual) in enumerate(slides,1):
 prs.save(OUT)
 deck=Presentation(OUT)
 assert len(deck.slides)==18, len(deck.slides)
-print(f"Built {OUT} with {len(deck.slides)} slides")
+assert len(list(PHOTO_DIR.glob('*.jpg'))) >= 2
+print(f'Built {OUT} with {len(deck.slides)} slides and embedded NASA imagery')
 
 # Premium rendering build marker: 18-slide deck validation enabled.
