@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#17285c"/><stop offset=".55" stop-color="#080e28"/><stop offset="1" stop-color="#030611"/></radialGradient>
+ <radialGradient id="neb"><stop stop-color="#9b58ff" stop-opacity=".55"/><stop offset=".45" stop-color="#345dff" stop-opacity=".2"/><stop offset="1" stop-color="#091126" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff1b0"/><stop offset=".45" stop-color="#e6a83e"/><stop offset="1" stop-color="#8c4b1c"/></linearGradient>
+ <linearGradient id="cube" x2="1" y2="1"><stop stop-color="#b4d9ff"/><stop offset=".35" stop-color="#435eea"/><stop offset=".72" stop-color="#24145d"/><stop offset="1" stop-color="#e6a64a"/></linearGradient>
+ <linearGradient id="cyan" x2="1" y2="1"><stop stop-color="#b9ffff"/><stop offset=".5" stop-color="#43b9ff"/><stop offset="1" stop-color="#7549ff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="35"/></filter>
+ <pattern id="stars" width="180" height="150" patternUnits="userSpaceOnUse"><circle cx="17" cy="23" r="1.6" fill="#fff"/><circle cx="92" cy="71" r="1" fill="#a8cfff"/><circle cx="151" cy="31" r="1.2" fill="#fff"/><circle cx="44" cy="124" r="1.1" fill="#8baaff"/><circle cx="132" cy="137" r="1.7" fill="#fff"/></pattern>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/><rect width="1600" height="1000" fill="url(#stars)" opacity=".8"/>
+<ellipse cx="800" cy="490" rx="680" ry="430" fill="url(#neb)"/>
+<path d="M-80 690 Q360 360 770 520 T1680 280" fill="none" stroke="#7255ff" stroke-width="110" opacity=".12" filter="url(#soft)"/>
+<path d="M-100 790 Q400 370 840 520 T1700 190" fill="none" stroke="#5bdcff" stroke-width="3" opacity=".28"/>
+<g fill="none" stroke-linecap="round">
+ <ellipse cx="800" cy="500" rx="510" ry="185" transform="rotate(-19 800 500)" stroke="#58c9ff" stroke-width="3" opacity=".65"/>
+ <ellipse cx="800" cy="500" rx="570" ry="245" transform="rotate(27 800 500)" stroke="#c28bff" stroke-width="2" opacity=".55"/>
+ <ellipse cx="800" cy="500" rx="420" ry="320" transform="rotate(72 800 500)" stroke="#e5b75d" stroke-width="2" opacity=".65"/>
+</g>
+<g filter="url(#glow)" opacity=".9"><circle cx="405" cy="357" r="7" fill="#8ceaff"/><circle cx="1170" cy="630" r="6" fill="#ffd783"/><circle cx="1060" cy="245" r="5" fill="#d6a2ff"/></g>
+<!-- portal -->
+<g transform="translate(1190 330)" filter="url(#glow)">
+ <ellipse rx="118" ry="175" fill="none" stroke="#39c9ff" stroke-width="8" opacity=".75"/>
+ <ellipse rx="96" ry="150" fill="none" stroke="#b66aff" stroke-width="5" opacity=".9"/>
+ <ellipse rx="72" ry="124" fill="#2848a9" opacity=".22"/>
+ <path d="M-65 -80 Q0 -145 67 -75 Q108 5 35 93 Q-25 150 -78 65" fill="none" stroke="#d6c4ff" stroke-width="3"/>
+</g>
+<!-- central cube glow -->
+<circle cx="790" cy="485" r="250" fill="#477dff" opacity=".15" filter="url(#soft)"/>
+<g transform="translate(790 485)" filter="url(#glow)">
+ <path d="M0 -220 L190 -110 L190 110 L0 220 L-190 110 L-190 -110 Z" fill="#101b49" stroke="url(#gold)" stroke-width="5"/>
+ <path d="M0 -220 L0 0 L-190 -110 Z" fill="#527fe9" opacity=".85"/>
+ <path d="M0 -220 L190 -110 L0 0 Z" fill="#7b68e9" opacity=".8"/>
+ <path d="M-190 -110 L0 0 L0 220 L-190 110 Z" fill="#152f79"/>
+ <path d="M190 -110 L0 0 L0 220 L190 110 Z" fill="#261b68"/>
+ <path d="M0 -220 L0 0 L0 220" stroke="#e9d18a" stroke-width="3" opacity=".9"/>
+ <path d="M-190 -110 L0 0 L190 -110 M-190 110 L0 0 L190 110" fill="none" stroke="#9fdcff" stroke-width="3" opacity=".8"/>
+ <circle cx="0" cy="0" r="76" fill="#a4eaff" opacity=".17"/>
+ <circle cx="0" cy="0" r="49" fill="none" stroke="#ffe7a0" stroke-width="4"/>
+ <path d="M0 -38 C42 -20 42 24 0 40 C-40 20 -40 -22 0 -38Z" fill="url(#gold)"/>
+ <path d="M0 -220 L0 -275 M190 -110 L238 -138 M190 110 L238 138 M0 220 L0 275 M-190 110 L-238 138 M-190 -110 L-238 -138" stroke="#69dfff" stroke-width="3"/>
+</g>
+<!-- satellite glyphs -->
+<g font-family="Arial,sans-serif" text-anchor="middle">
+ <g transform="translate(340 480)"><circle r="58" fill="#10245a" stroke="#55cfff" stroke-width="2"/><path d="M-28 0 H28 M0 -28 V28 M-20 -20 L20 20 M20 -20 L-20 20" stroke="#a6eaff" stroke-width="3"/><text y="88" fill="#d8edff" font-size="19">SPACE</text></g>
+ <g transform="translate(800 155)"><circle r="48" fill="#1b174e" stroke="#d1a0ff" stroke-width="2"/><path d="M0 -28 A28 28 0 1 1 -20 20 M0 -28 L0 0 L22 12" fill="none" stroke="#ead8ff" stroke-width="4"/><text y="78" fill="#e9dcff" font-size="18">TIME</text></g>
+ <g transform="translate(1250 735)"><circle r="52" fill="#2b1a3c" stroke="#ffce76" stroke-width="2"/><path d="M0 -32 L9 -7 L32 0 L9 9 L0 32 L-9 9 L-32 0 L-9 -9Z" fill="#ffcb70"/><text y="82" fill="#ffe6b4" font-size="18">ENERGY</text></g>
+</g>
+<!-- title and labels -->
+<g font-family="Arial,sans-serif" text-anchor="middle">
+ <text x="800" y="76" fill="#fff1c7" font-size="54" letter-spacing="9" font-weight="bold">THE COSMIC CUBE</text>
+ <text x="800" y="116" fill="#91cfff" font-size="19" letter-spacing="7">宇 宙 魔 方 · REALITY BEYOND LIMITS</text>
+ <text x="800" y="875" fill="#f5d995" font-size="27" letter-spacing="5">SPACE  ·  TIME  ·  ENERGY  ·  REALITY</text>
+ <text x="800" y="916" fill="#9cb9ec" font-size="18" letter-spacing="3">ONE ARTIFACT. INFINITE POSSIBILITIES.</text>
+</g>
+<g font-family="Arial,sans-serif" fill="#d5e7ff">
+ <text x="100" y="220" font-size="20" letter-spacing="3">DIMENSIONAL GATE</text><path d="M100 238 H300" stroke="#4ccfff" stroke-width="2"/>
+ <text x="1300" y="220" font-size="20" letter-spacing="3">INFINITE POWER</text><path d="M1300 238 H1500" stroke="#e7b65d" stroke-width="2"/>
+ <text x="100" y="790" font-size="20" letter-spacing="3">REALITY ENGINE</text><path d="M100 808 H300" stroke="#9d7cff" stroke-width="2"/>
+</g>
+</svg>
