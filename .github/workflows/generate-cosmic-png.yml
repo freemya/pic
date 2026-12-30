@@ -1,0 +1,29 @@
+name: Generate Cosmic Cube PNG
+on:
+  push:
+    branches: [cosmic-cube-experience]
+    paths-ignore:
+      - 'presentation/branches/images/cosmic-cube-premium.png'
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cosmic-cube-experience
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install imaging libraries
+        run: pip install pillow numpy
+      - name: Render high-resolution PNG
+        run: python presentation/branches/generate_cosmic_png.py
+      - name: Commit generated binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add presentation/branches/images/cosmic-cube-premium.png
+          git commit -m "Generate premium Cosmic Cube PNG" || exit 0
+          git push
