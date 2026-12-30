@@ -6,7 +6,8 @@ on:
       - 'assets/premium/**'
       - 'presentation/build_deck.py'
       - '.github/workflows/build-cosmic-cube-deck.yml'
-      - 'presentation/sources.md'\n      - 'cosmic.png'
+      - 'presentation/sources.md'
+      - 'cosmic.png'
   workflow_dispatch:
 permissions:
   contents: write
