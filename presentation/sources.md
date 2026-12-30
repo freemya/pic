@@ -7,7 +7,7 @@
 3. Google Cloud, [Choose a design pattern for your agentic AI system](https://cloud.google.com/architecture/choose-design-pattern-agentic-ai-system)：协调器、并行与多智能体模式及适用边界。
 4. AWS Architecture Blog, [Inside an enterprise AI agent: A governed, observable loop architecture](https://aws.amazon.com/blogs/architecture/inside-an-enterprise-ai-agent-a-governed-observable-loop-architecture/)：步骤级追踪、延迟、Token、工具状态与运行观测。
 5. AWS Machine Learning Blog, [AgentOps: Operationalize agentic AI at scale](https://aws.amazon.com/blogs/machine-learning/agentops-operationalize-agentic-ai-at-scale-with-amazon-bedrock-agentcore/)：治理安全、构建运维、评估与可观测性。
-6. Google Cloud, [Core concepts of AI agents](https://cloud.google.com/resources/core-concepts-ai-agents)：编排、ReAct 与多步骤任务执行。
+6. Google Cloud, [Core concepts of AI agents](https://cloud.google.com/resources/core-concepts-ai-agents)：编排、ReAct 与多步骤任务执行。\n7. NIST, [AI Risk Management Framework: Generative AI Profile (AI 600-1)](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence)：治理、部署前测试、内容溯源、事件披露与持续监测。
 
 ## 使用说明
 
