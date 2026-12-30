@@ -6,7 +6,7 @@ on:
       - 'assets/premium/**'
       - 'presentation/build_deck.py'
       - '.github/workflows/build-cosmic-cube-deck.yml'
-      - 'presentation/sources.md'
+      - 'presentation/sources.md'\n      - 'cosmic.png'
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk
           python -m pip install --upgrade pip
-          pip install python-pptx cairosvg
+          pip install python-pptx cairosvg pillow
       - name: Validate source visuals
         run: |
           for name in vision capabilities architecture workflow governance delivery; do
