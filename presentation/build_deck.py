@@ -131,5 +131,5 @@ prs.save(OUT)
 check = Presentation(OUT)
 assert len(check.slides) == len(slides) + 1, (len(check.slides), len(slides)+1)
 assert len(check.slides[0].shapes) >= 1
-assert all(len(sl.shapes) >= 4 for sl in check.slides[1:])
+assert all(len(sl.shapes) >= 4 for sl in list(check.slides)[1:])
 print(f"Built {OUT}; slides={len(check.slides)}; source_cover={iw}x{ih}; source_bytes={COVER.stat().st_size}")
