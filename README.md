@@ -22,3 +22,16 @@
 - [应用、可控读取与执行](./USAGE.md)
 
 空间穿越、时间倒流、无限能源和多元宇宙通信属于科幻想象；可落地部分是数据可视化、检索、仿真和受控自动化。
+
+
+## 六章视觉叙事与演示
+- [完整图文演示页面](./presentation/index.html)
+- [概念愿景图](./presentation/visuals/vision.svg)
+- [六维核心能力图](./presentation/visuals/capabilities.svg)
+- [五层系统架构图](./presentation/visuals/architecture.svg)
+- [目标到交付闭环图](./presentation/visuals/workflow.svg)
+- [安全与治理控制图](./presentation/visuals/governance.svg)
+- [应用场景与落地图](./presentation/visuals/delivery.svg)
+- [研究来源与设计依据](./presentation/sources.md)
+- [PPT 自动构建脚本](./presentation/build_deck.py)
+- [图文版 PPTX（由 GitHub Actions 自动构建）](./presentation/cosmic-cube-experience.pptx)
