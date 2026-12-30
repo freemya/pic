@@ -4,6 +4,10 @@
 
 融合科幻视觉、知识探索、仿真与可控工具编排的概念系统。
 
+## 视觉入口
+- [图文演示 / Visual Presentation](./presentation/index.html)
+- [4K 主视觉 SVG](./assets/cosmic-cube-4k.svg)
+
 ## 六维模块
 - **空间**：星图、坐标、路径规划与空间数据可视化。
 - **时间**：时间线、事件回放、情景推演与版本比较。
