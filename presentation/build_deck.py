@@ -69,3 +69,5 @@ prs.save(OUT)
 deck=Presentation(OUT)
 assert len(deck.slides)==18, len(deck.slides)
 print(f"Built {OUT} with {len(deck.slides)} slides")
+
+# Premium rendering build marker: 18-slide deck validation enabled.
