@@ -1,4 +1,4 @@
-name: Build Cosmic Cube presentation
+name: Build Cosmic Cube presentation (source infographic iteration 10)
 on:
   push:
     branches: [cosmic-cube-experience]
