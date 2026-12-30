@@ -1,4 +1,4 @@
-name: Build Cosmic Cube presentation (synchronized)
+name: Build Cosmic Cube presentation
 on:
   push:
     branches: [cosmic-cube-experience]
@@ -27,8 +27,30 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
           python -m pip install --upgrade pip
           pip install python-pptx cairosvg
+      - name: Validate source assets
+        run: |
+          test -f assets/cosmic-cube-4k.svg
+          for name in vision capabilities architecture workflow governance delivery; do
+            test -s "presentation/visuals/$name.svg"
+          done
       - name: Render PowerPoint
         run: python presentation/build_deck.py
+      - name: Verify PowerPoint
+        run: |
+          python - <<'PY'
+          from pptx import Presentation
+          path = "presentation/cosmic-cube-experience.pptx"
+          deck = Presentation(path)
+          assert len(deck.slides) == 8, f"Expected 8 slides, got {len(deck.slides)}"
+          print(f"Validated {len(deck.slides)} slides")
+          PY
+      - name: Upload PowerPoint artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosmic-cube-experience-pptx
+          path: presentation/cosmic-cube-experience.pptx
+          if-no-files-found: error
+          retention-days: 30
       - name: Commit generated deck
         run: |
           git config user.name "github-actions[bot]"
