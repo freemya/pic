@@ -4,7 +4,7 @@ from pptx import Presentation
 from pptx.util import Inches,Pt
 from pptx.dml.color import RGBColor
 ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/"presentation"/"cosmic-cube-experience.pptx"
-prs=Presentation(); prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5); blank=prs.slide_layouts[6]
+prs=Presentation(); # Regenerated from latest branch visuals\n prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5); blank=prs.slide_layouts[6]
 def add_svg(path):
  data=cairosvg.svg2png(url=str(path),output_width=1920,output_height=1080)
  sl=prs.slides.add_slide(blank); sl.shapes.add_picture(io.BytesIO(data),0,0,width=prs.slide_width,height=prs.slide_height)
